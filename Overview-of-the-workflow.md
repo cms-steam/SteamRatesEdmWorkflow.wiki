@@ -52,19 +52,28 @@ Remember that HLTPhysics data runs with high numbers of events can be found in [
 
 You need to enter manually the file names you obtain into "list_cff.py" (replace any file names which might already be there). If you plan to run on local files (files on /eos sometimes count as local!) then do not forget to preappend "file:" at the beginning of each file name:
 
-`inputFileNames=[
-'file:/eos/cms/store/path/to/file/1.root',
-'file:/eos/cms/store/path/to/file/2.root',
-...
-]`
+`inputFileNames=[`
+
+`'file:/eos/cms/store/path/to/file/1.root',`
+
+`'file:/eos/cms/store/path/to/file/2.root',`
+
+`...`
+
+`]`
 
 If you're running on remote files, you need to make a proxy and copy it into your private directory:
 
-`voms-proxy-init --voms cms --valid 168:00
-cp x509up_u12345 /afs/cern.ch/user/<letter>/<username>/private/`
+`voms-proxy-init --voms cms --valid 168:00`
 
-`inputFileNames=[
-'/store/path/to/file/1.root',
-'/store/path/to/file/2.root',
-...
-]`
+`cp x509up_u12345 /afs/cern.ch/user/<letter>/<username>/private/`
+
+`inputFileNames=[`
+
+`'/store/path/to/file/1.root',`
+
+`'/store/path/to/file/2.root',`
+
+`...`
+
+`]`
