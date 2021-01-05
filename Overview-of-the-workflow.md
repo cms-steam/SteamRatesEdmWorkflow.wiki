@@ -68,6 +68,8 @@ If you're running on remote files, you need to make a proxy and copy it into you
 
 `cp x509up_u12345 /afs/cern.ch/user/<letter>/<username>/private/`
 
+You also need to enter the data file names into "list_cff.py", starting with "/store":
+
 `inputFileNames=[`
 
 `'/store/path/to/file/1.root',`
