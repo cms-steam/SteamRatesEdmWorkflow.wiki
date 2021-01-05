@@ -1,4 +1,7 @@
+This code allows you to estimate trigger rates for HLT menus which haven't yet been deployed online. Rates for individual trigger paths, datasets and CMS POGs and PAGs are produced. The code also enables dataset-dataset and trigger-dataset overlap rates to be estimated. The code is designed for STEAM HLT rates studies, but it can also be useful for HLT path developers.
+
 You can obtain the STEAM rates estimation code like this:
+
 `git clone https://github.com/cms-steam/SteamRatesEdmWorkflow.git`
 
 You can also update your area with `git pull` though be careful since this may erase some changes you've made.
@@ -23,6 +26,7 @@ and then opening the file HLTrigger/Configuration/python/HLT_GRun_cff.py. The me
 The hltGetConfiguration command allows you to obtain all the information necessary to run your HLT menu and estimate the rates. This command takes a lot of option and is the source of most errors when trying to run the code. So be careful and make sure you're using all of the correct options. If you're not sure what is going wrong, cross-checking the command with a trigger expert is recommended.
 
 That said, the latest known to work command for running on data is:
+
 `hltGetConfiguration /dev/CMSSW_11_1_0/GRun/V11 --full --offline --no-output --data --process MYHLT --globaltag 103X_dataRun2_HLT_relval_v8 --max-events -1 --prescale 2.0e34+ZB+HLTPhysics --customise HLTrigger/Configuration/customizeHLTforCMSSW.synchronizeHCALHLTofflineRun3on2018data > hlt.py`
 
 This will take a few tens of seconds and create a file called "hlt.py". The command here takes one argument and uses many options. Let's go through them:
