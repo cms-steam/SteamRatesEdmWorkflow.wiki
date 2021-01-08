@@ -44,11 +44,12 @@ After that command, you need to do the following:
 
 `edmConfigDump hlt.py > hlt_config.py`
 
+
 ## Input files
 
-### Running on data
+### Data input files
 
-Remember that HLTPhysics data runs with high numbers of events can be found in [this twiki](https://twiki.cern.ch/twiki/bin/viewauth/CMS/TriggerStudiesChangesInDataTaking2018#High_rate_ephemeral_datasets_for). Command line DAS to find the files corresponding to a specific dataset & run:
+If you're running over data, remember that HLTPhysics data runs with high numbers of events can be found in [this twiki](https://twiki.cern.ch/twiki/bin/viewauth/CMS/TriggerStudiesChangesInDataTaking2018#High_rate_ephemeral_datasets_for). Command line DAS to find the files corresponding to a specific dataset & run:
 
 `dasgoclient --query="file dataset=/EphemeralHLTPhysics1/Run2018D-v1/RAW run=323775"`
 
@@ -66,12 +67,6 @@ You need to enter manually the file names you obtain into "list_cff.py" (replace
 
 `]`
 
-If you're running on remote files, you need to make a proxy and copy it into your private directory:
-
-`voms-proxy-init --voms cms --valid 168:00`
-
-`cp x509up_u12345 /afs/cern.ch/user/<letter>/<username>/private/`
-
 You also need to enter the data file names into "list_cff.py", starting with "/store":
 
 `inputFileNames=[`
@@ -83,3 +78,74 @@ You also need to enter the data file names into "list_cff.py", starting with "/s
 `...`
 
 `]`
+
+### MC input files
+
+If you're running over MC, you don't need to find paths for individual files, you only need a list of the MC datasets you want to use (DAS might be helpful here). Open the file ../MCDatasets/map_MCdatasets_xs.py and fill it with the MC datasets and the corresponding cross-sections (in pb). At this stage the numbers don't need to be accurate but they will be useful for normalizing the rates at the end of Step 2. For example:
+
+`datasetCrossSectionMap = {`
+
+`'/RelValQCD_Pt_600_800_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v2/GEN-SIM-DIGI-RAW' : 1000,`
+
+`'/RelValQCD_Pt_80_120_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW' :  40000,`
+
+`'/RelValWE_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW':              30000,`
+
+`'/RelValWM_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW':              30000,`
+
+`'/RelValZEE_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW':             2000,`
+
+`'/RelValZMM_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW':             2000,`
+
+`'/RelValZTT_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW':             2000,`
+
+`}`
+
+**IMPORTANT: do open ../MCDatasets/map_MCdatasets_xs.py and NOT any local copy you may have in the Prod directory, this one will be overwritten.**
+
+If you want to do a test run, put one file name into `list_cff.py` (see the "Data input files" section for more information about `list_cff.py`).
+
+
+## Grid proxy
+
+If you're running on remote files, you need to make a grid proxy and copy it into your private directory:
+
+`voms-proxy-init --voms cms --valid 168:00`
+
+`cp x509up_u12345 /afs/cern.ch/user/<letter>/<username>/private/`
+
+
+## Test run
+
+You can do a test run on 100 events by editing `run_steamflow_cfg.py`, setting `nEvents=100` and then running
+
+`cmsRun run_steamflow_cfg.py &> log.txt &`
+
+This will run over the first 100 events of the first root file in `list_cff.py`. A log file `log.txt` and a root file `hlt.root` will be created. Set `nEvents=-1` after the test.
+
+
+## Creating and submitting condor jobs
+
+Create an output directory for your future root files:
+
+`mkdir /path/to/output/dir`
+
+Create condor jobs for data by running the `cmsCondorData.py` script, for MC by running the `cmsCondorMC.py`. There are 3 mandatory arguments and 3 options:
+* The 1st argument is always `run_steamflow_cfg.py`.
+* The 2nd argument is the path to the top of your CMSSW release.
+* The 3rd argument is the path to the output directory for your root files.
+* The `-n` option allows you to set the number of input root files processed per job. For data, the default `-n 1` is recommended because other values could potentially lead to normalization problems in Step 2.
+* The `-q` option allows you to set the "flavour" of your job. Each flavour corresponds to a different maximum running time. The default is "workday" (= 8h), but "longlunch" (= 2h) is usually enough. You can check other job flavours in [this page](https://batchdocs.web.cern.ch/local/submit.html) (look for "flavour").
+* You can use the `-p` option to attach your grid proxy to your jobs (specify the path to your proxy after `-p`). When running over data, this is only necessary if the files aren't available at CERN. When running over MC, using the proxy is always recommended. However it's still possible to run on MC without a proxy, but in this case the `../MCDatasets/map_MCdatasets_xs.py` file will be ignored and only the `hardCodedDataset` encoded in the first lines of `cmsCondorMC.py` will be used.
+
+Example:
+
+`./cmsCondorData.py run_steamflow_cfg.py /path/to/CMSSW_X_X_X/src/ /path/to/output/dir/ -n 1 -q longlunch -p /path/to/your/proxy`
+
+A directory called "Jobs" will be created, with subdirectories corresponding to each of your jobs. The log, error and stdout files will be copied in those subdirectories. Two files called "sub_total.jobb" and "condor_cluster.sub" will also be created. You can submit your jobs in two equivalent ways:
+
+`./sub_total.jobb`
+
+or
+
+`condor_submit condor_cluster.sub`
