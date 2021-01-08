@@ -362,7 +362,9 @@ This is the source of a lot of confusion so please read carefully.
 
 HLTPhysics data is data recorded after passing the L1 but with no HLT applied. This is why we're able to apply our own HLT menu and estimate rates. However, as you can imagine, keeping all data passing the L1 is impossible because the rate would be too high. So a large prescale is used when recording HLTPhysics data (it was 1100 in 2018).
 
-We want to find the prescale used to record the HLTPhysics data. This is just one number, which you can find on OMS. Look at the "HLT Prescale Sets" in the prescaling page for your run, and search for "HLT_Physics_part" (ignore the similarly named trigger path without "part"). There should only be one nonzero prescale (in any case, you can check the value for the prescale column you are studying).
+**This prescale is applied before we even start applying the HLT menu in Step 1. You can see it as an "extra" prescale.**
+
+We want to find the prescale used to record the HLTPhysics data. This is NOT the prescale of individual HLT paths belonging to the menu you're studying, this is just one unique, global number, which you can find on OMS. Look at the "HLT Prescale Sets" in the prescaling page for your run, and search for "HLT_Physics_part" (ignore the similarly named trigger path without "part"). There should only be one nonzero prescale (in any case, you can check the value for the prescale column you are studying).
 
 Enter the value in the config file:
 
