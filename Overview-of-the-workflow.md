@@ -304,7 +304,7 @@ The HTCondor jobs got the counts, and the results are spread out in various file
 
 ### Datasets and cross-sections (MC only)
 
-Open the ../MCDatasets/map_MCdatasets_xs.py file and make sure the correct cross-sections are assigned to the datasets you're studying:
+Open the ../MCDatasets/map_MCdatasets_xs.py file and make sure the correct cross-sections are assigned to the datasets you're studying. Example:
 
 `datasetCrossSectionMap = {`
 
