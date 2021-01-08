@@ -302,6 +302,30 @@ The various jobs outputs will be located in the "Results" directory.
 
 The HTCondor jobs got the counts, and the results are spread out in various files. We need to consolidate the results, and scale the rates to their proper normalization. For that, we edit the config_mergeOutputsData.py or the config_mergeOutputsMC.py file.
 
+### Datasets and cross-sections (MC only)
+
+Open the ../MCDatasets/map_MCdatasets_xs.py file and make sure the correct cross-sections are assigned to the datasets you're studying:
+
+`datasetCrossSectionMap = {`
+
+`'/RelValQCD_Pt_600_800_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v2/GEN-SIM-DIGI-RAW' : 1000,`
+
+`'/RelValQCD_Pt_80_120_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW' : 40000,`
+
+`'/RelValWE_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW': 30000,`
+
+`'/RelValWM_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW': 30000,`
+
+`'/RelValZEE_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW': 2000,`
+
+`'/RelValZMM_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW': 2000,`
+
+`'/RelValZTT_13/CMSSW_10_4_0-103X_upgrade2018_realistic_v8-v1/GEN-SIM-DIGI-RAW': 2000,`
+
+`}`
+
+**IMPORTANT: do open ../MCDatasets/map_MCdatasets_xs.py and NOT any local copy you may have in the Rates directory, this one will be overwritten.**
+
 ### Input luminsoity (data only)
 
 Determine the input luminosity of your data by running brilcalc on your JSON:
