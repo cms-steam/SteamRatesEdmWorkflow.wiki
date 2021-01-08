@@ -200,7 +200,7 @@ You can bypass the automated file input script by setting `makeInputFilesList = 
 There are some small differences in the format of the input root files according to how they were produced. There are 3 file type options:
 * `file_type = "custom"` if you're running over files produced in Step 1.
 * `file_type = "L1Accept"` if you're running over L1Accept files and studying scouting triggers in a menu already deployed online.
-* `file_type = "RAW"` if you're running over data files with HLT information that were NOT produced in Step 1, and that are NOT L1Accept. This is useful when you want to study an HLT menu that has already been deployed online. If the HLT menu was already used to record data then Step 1 is unnecessary, you can just take recorded data with HLT information.
+* `file_type = "RAW"` if you're running over data files with HLT information that were NOT produced in Step 1, and you're not particularly interested in scouting triggers. This is useful when you want to study an HLT menu that has already been deployed online. If the HLT menu was already used to record data then Step 1 is unnecessary, you can just take recorded data with HLT information.
 
 
 ### Top of your CMSSW release
