@@ -289,7 +289,7 @@ or
 
 This will create a directory with all the jobs to be submitted, called "Jobs". In the directory "Jobs/sub_raw" you'll find submission files which contain instructions to run the rate code on each individual root file. Those submission files are then grouped into jobs according to how many files per job you chose. Each job has its own subdirectory, e.g. "Jobs/Job_0", where the log and error files will be copied at the end of the job. You can try running locally over one root file as a test first :
 
-`./Jobs/sub_raw/sub_0.jobb`
+`./Jobs/sub_raw/sub_0.sh`
 
 Use the following script to send all jobs:
 
