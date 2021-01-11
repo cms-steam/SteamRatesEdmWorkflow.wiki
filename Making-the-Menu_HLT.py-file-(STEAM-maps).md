@@ -51,7 +51,27 @@ The "type" of the HLT path can be "signal", "control", "backup" or "safety" acco
 
 # Generate the Menu_HLT.py file
 
-Once you're satisfied with the HLT menu table in your spreadsheet, export it as a **tsv** (NOT csv) file. Then run the `makeMaps.py` script:
+Once you're satisfied with the HLT menu table in your spreadsheet, export it as a **tsv** (NOT csv) file. Then run the `makeMaps.py` script. If it's been a while since you last ran the script, first open it and check that the column information is correct:
+
+`nCol       = 36` is the total number of columns in your tsv file.
+
+`iPath      = 2` is the column number for the HLT path information (start counting at 0, from the left).
+
+`iGroup     = 3` is the column number for the group information (start counting at 0, from the left).
+
+`iType      = 4` is the column number for the path type (start counting at 0, from the left).
+
+`iStatus    = -1`
+`iEnable    = -1`
+`iTarget    = -1`
+`iFlatness  = -1`
+are all outdated column names. Set a number < 0 to disable them.
+
+`iStream    = 0` is the column number for the stream information (start counting at 0, from the left).
+
+`iDataset   = 1` is the column number for the dataset information (start counting at 0, from the left).
+
+Then close and run the script:
 
 `python makeMaps.py table_name.tsv > makeMaps.log`
 
