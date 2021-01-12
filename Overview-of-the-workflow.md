@@ -31,7 +31,7 @@ That said, the latest known to work command for running on data is:
 
 This will take a few tens of seconds and create a file called "hlt.py". The command here takes one argument and uses many options. Let's go through them:
 * The mandatory argument is the HLT menu you're testing. Here it's `/dev/CMSSW_11_1_0/GRun/V11`.
-* `--full --offline --no-output` : ?? (do not change them).
+* `--full --offline --no-output` : Do not change these options. They allow you to generate a full configuration file and set your own globaltag. `--no-output` suppresses messages printed on screen.
 * `--data` : use `--mc` if you're running on MC.
 * `--process MYHLT`: gives the name "MYHLT" to some objects in the EDM root files you'll produce. Don't change this option, or it will cause bugs later.
 * `--globaltag 103X_dataRun2_HLT_relval_v8`: sets the **global tag** you'll be using to run on data or MC. This is an **important option**, you need to be sure what is the correct global tag you need to use, otherwise you'll get errors. The [Frontier Conditions twiki](https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideFrontierConditions) is a good resource for finding the correct global tags to use (they depend on whether you're running on data/MC, which specific data or MC sample you're running on, and which CMSSW release you're using) but it's not always up-to-date.
@@ -102,6 +102,8 @@ If you're running over MC, you don't need to find paths for individual files, yo
 `}`
 
 **IMPORTANT: do open ../MCDatasets/map_MCdatasets_xs.py and NOT any local copy you may have in the Prod directory, this one will be overwritten.**
+
+Cross-section values can usually be found in [XSDB](https://cms-gen-dev.cern.ch/xsdb) though sometimes more accurate numbers are available elsewhere.
 
 If you want to do a test run, put one file name into `list_cff.py` (see the "Data input files" section for more information about `list_cff.py`).
 
