@@ -3,7 +3,7 @@ This page lists all of the different files found in the STEAM rates estimation t
 
 # `Prod` directory
 
-The `Prod` directory is where you can create and submit condor jobs which apply the HLT trigger you want to study to data or MC files.
+The `Prod` directory is where you can create and submit condor jobs which apply the HLT trigger you want to study to data or MC files. This is where you do "Step 1" of the [rates estimation workflow](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/Overview-of-the-workflow).
 
 ## `run_steamflow_cfg.py`
 
@@ -35,10 +35,33 @@ Similar to `cmsCondorData.py`, except it creates jobs to run over MC rather than
 The recommended way to run `cmsCondorMC.py` is with a proxy, which will automatically generate `list_cff.py`. It's also possible to run without a proxy, in which case you'll need to manually edit `list_cff.py` with input files available locally at CERN. You can also to edit the name of the hardcoded dataset at the beginning of `cmsCondorMC.py` (this isn't strictly necessary but allows you to keep track of what you're doing). This feature is still a little clunky and not recommended.
 
 
-## getMenu.sh
+## `getMenu.sh`
 
 Shows an (obsolete) example of the `hltGetConfiguration` command.
 
 
 
 # `Rates` directory
+
+In this directory you'll find the scripts necessary to get HLT rates from ROOT files containing information about which trigger paths fired in which events. This is "Step 2" of the [rates estimation workflow](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/Overview-of-the-workflow), and you can run on ROOT files you created yourself in "Step 1", on files produced by somebody else, or even on data ROOT files produced centrally if you want to study an old HLT menu that has already been deployed online.
+
+## `triggerCountsFromTriggerResults.py`
+
+This is the most important script in the directory, it counts the number of times each trigger path is fired, and if you use the "somemaps" or "allmaps" options, it also counts dataset/group/stream rates, as well as trigger-dataset and dataset overlap rates. It creates as outputs multiple csv tables and one root file (for the overlap plots). It runs over one ROOT file at a time:
+
+`python triggerCountsFromTriggerResults.py -i <inputfile> -j <json/dataset> -s <finalstring> -f <filetype> -m <maps> -M <maxEvents>`
+
+Note: some of the "options" are in fact mandatory (the code could be revised to turn them into arguments).
+
+* `-i <inputfile>` (mandatory): Write here the one ROOT file over which you want to run. The ROOT file needs to have information about which trigger paths fired in each event.
+
+* `-j <json/dataset>` (mandatory): If running over data: write here the text file with the LS range you need in json format. If running over MC: write here the name of the MC dataset.
+
+* `-s <finalstring>` (mandatory): Write a string here to give a unique tag to the names of the many output files which will be produced. e.g. if you write "test" your outputs will be called `output.path.physics.test.csv`, `histos.test.root`, etc.
+
+* `-f <filetype>` (optional): `<filetype>="custom"` is the default, use it if you're running over STEAM ROOT files produced in "Step 1" of the [rates estimation workflow](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/Overview-of-the-workflow). `<filetype>="L1Accept"` if you're running over L1Accept files and studying scouting triggers. `<filetype>="RAW"` if you're running over data files with HLT information that were NOT produced in Step 1, and you're not particularly interested in scouting triggers. This is useful when you want to study an HLT menu that has already been deployed online.
+
+* `-m <maps>` (optional): "nomaps" (default option, use none of the maps found in `Menu_HLT.py`), "somemaps" (use the maps allowing estimation of the dataset/group/stream rates) or "allmaps" (use all maps used in "somemaps" and also maps describing dataset merging).
+
+* `-M <maxEvents>` (optional): set a maximum number of events to be processed (useful for tests).
+
