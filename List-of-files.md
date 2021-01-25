@@ -65,3 +65,6 @@ Note: some of the "options" are in fact mandatory (the code could be revised to 
 
 * `-M <maxEvents>` (optional): set a maximum number of events to be processed (useful for tests).
 
+The general structure of the code is as follows: it begins by retrieving the options used and initializing many variables. Then there is a loop over events which counts how many times each trigger fires. There are `if` statements checking if the maps from `Menu_HLT.py` are used, and if they're used extra counters are also incremented (counters for datasets/groups/streams and overlaps). Much care is taken to avoid double counting. At the end of the script, the output files (csv and root) are created and filled with the counts calculated previously in the event loop.
+
+More detailed comments are available inside the code itself.
