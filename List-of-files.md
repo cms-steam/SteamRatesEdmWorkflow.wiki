@@ -65,6 +65,29 @@ Note: some of the "options" are in fact mandatory (the code could be revised to 
 
 * `-M <maxEvents>` (optional): set a maximum number of events to be processed (useful for tests).
 
-The general structure of the code is as follows: it begins by retrieving the options used and initializing many variables. Then there is a loop over events which counts how many times each trigger fires. There are `if` statements checking if the maps from `Menu_HLT.py` are used, and if they're used extra counters are also incremented (counters for datasets/groups/streams and overlaps). Much care is taken to avoid double counting. At the end of the script, the output files (csv and root) are created and filled with the counts calculated previously in the event loop.
+The general structure of the code is as follows: it begins by retrieving the options used and initializing many variables. Then there is a loop over events which counts how many times each trigger fires (some of the initialization is done in the first event of the loop). There are `if` statements checking if the maps from `Menu_HLT.py` are used, and if they're used extra counters are also incremented (counters for datasets/groups/streams and overlaps). Much care is taken to avoid double counting. At the end of the script, the output files (csv and root) are created and filled with the counts calculated previously in the event loop.
 
 More detailed comments are available inside the code itself.
+
+
+## `Menu_HLT.py`
+
+This file contains the maps which are used in the advanced "maps" options of `triggerCountsFromTriggerResults.py`. You need to keep it updated as the HLT menu changes, see the instructions [here](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/Making-the-Menu_HLT.py-file-(STEAM-maps)).
+
+
+## `condorScriptForRatesData.py`
+
+This is the script that automatically generates condor jobs for trigger counts. The script first runs `make_ratesFilesInputData.py` to create a list of input root files to run over. Then it creates a "basic" job for each of those input files. Each "basic" job first executes `triggerCountsFromTriggerResults.py` to get the trigger counts and then `handleFileTransfer.py` to transfer the output files with the counts to an organized output folder. The "basic" jobs are grouped together into higher-level jobs, according to the number of files per job specified by the user. The higher-level jobs are the ones submitted to condor.
+
+A master file for submitting the condor jobs is created (its structure is similar to that used in `Prod/cmsCondorData.py`, see also the [condor documentation](https://batchdocs.web.cern.ch/local/submit.html)). There's also a "sub_total.jobb" script created, which first removes any old job output which may exist and then submits the freshly created condor jobs.
+
+`condorScriptForRatesData.py` takes many options, some of which are mandatory:
+
+`python condorScriptForRates.py -j <json> -e <CMSSWrel> -i <infilesDir> -f <filetype> -n <nPerJob> -q <jobFlavour> -m <maps>`
+help_text += '\n<json> (mandatory argument) = text file with the LS range in json format'
+help_text += '\n<CMSSWrel> (mandatory) = directory where the top of a CMSSW release is located'
+help_text += '\n<infilesDir> (optional) = directory where the input root files are located (default = will take whatever is in the filesInputData.py file)'
+help_text += '\n<filetype> (optional) = "custom" (default option) or "RAW" or "L1Accept"'
+help_text += '\n<nPerJob> (optional) = number of files processed per condor job (default=5)'
+help_text += '\n<flavour> (optional) = job flavour (default=workday)\n'
+help_text += '\n<maps> (optional) = "nomaps" (default option) or "somemaps" or "allmaps""\n'
