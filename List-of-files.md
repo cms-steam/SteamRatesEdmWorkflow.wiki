@@ -84,10 +84,49 @@ A master file for submitting the condor jobs is created (its structure is simila
 `condorScriptForRatesData.py` takes many options, some of which are mandatory:
 
 `python condorScriptForRates.py -j <json> -e <CMSSWrel> -i <infilesDir> -f <filetype> -n <nPerJob> -q <jobFlavour> -m <maps>`
-help_text += '\n<json> (mandatory argument) = text file with the LS range in json format'
-help_text += '\n<CMSSWrel> (mandatory) = directory where the top of a CMSSW release is located'
-help_text += '\n<infilesDir> (optional) = directory where the input root files are located (default = will take whatever is in the filesInputData.py file)'
-help_text += '\n<filetype> (optional) = "custom" (default option) or "RAW" or "L1Accept"'
-help_text += '\n<nPerJob> (optional) = number of files processed per condor job (default=5)'
-help_text += '\n<flavour> (optional) = job flavour (default=workday)\n'
-help_text += '\n<maps> (optional) = "nomaps" (default option) or "somemaps" or "allmaps""\n'
+
+* `-j <json>` (mandatory): full path to the luminosity json file
+
+* `-e <CMSSWrel>` (mandatory): directory where the top of a CMSSW release is located (write /full/path/to/CMSSW_X_X_X/src)
+
+* `-i <infilesDir>` (optional): directory where the input root files are located. By default, the code will take whatever is already in the existing `filesInputData.py` file. If you specify a new directory, a new file is created, but the old one is copied so you have an opportunity to recover it.
+
+* `-f <filetype>` (optional): only a few strings are accepted: "custom" (default option) or "RAW" or "L1Accept". See the documentation for [triggercountsfromtriggerresultspy](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy).
+
+* `-n <nPerJob>` (optional): number of files processed per condor job (default=5).
+
+* `-q <flavour>` (optional): job flavour, determines how long a condor job will run. Default is `workday`. Again, always check the [condor documentation](https://batchdocs.web.cern.ch/local/submit.html) when you have doubts.
+
+* `-m <maps>` (optional): must be either "nomaps" (default), "somemaps" or "allmaps". Determines if the maps stored in `Menu_HLT.py` are used, see the documentation for [triggercountsfromtriggerresultspy](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy). 
+
+
+## `condorScriptForRatesMC.py`
+
+Very similar to `condorScriptForRatesData.py`, except this script generates condor jobs for MC rather than data. The main difference is that MC files are organised by dataset, and the script makes sure to organise the condor jobs by dataset too.
+
+
+## `make_ratesFilesInputData.py`
+
+Short script to automatically generate a list of input files from data (called `filesInputData.py`), starting from a user-provided directory. The script will look for files ending in ".root" up to 10 layers of subdirectories deep inside the input directory provided.
+
+To run it: `python make_ratesFilesInputData.py -i /path/to/input/dir`.
+
+Be careful, the script makes a few assumptions about the structure of the directory where it's located. I haven't seen it happen, but it could crash ungracefully if given a wrong directory.
+
+
+## `make_ratesFilesInputMC.py`
+
+Same as `make_ratesFilesInputData.py`, but for MC. Again, it's a little more complicated because of the organisation by dataset. 
+
+To run it: `python make_ratesFilesInputData.py -i /path/to/input/dir`.
+
+Give as an argument the last directory which contains as subdirectories the names of all MC datasets you want to consider.
+
+The code first copies `../MCDatasets/map_MCdatasets_xs.py` to have a local updated version of the MC datasets to consider. Then it looks for root files into the input directory provided, going one level deeper (up to 10 levels) if none are found. When a root file is found, the code finds the name of the corresponding directory by looking at the last subdirectory considered. It then checks if this directory was present in `map_MCdatasets_xs.py`. If so, the code updates the file `filesInputMC.py` with the name of the directory as well as all the ROOT files corresponding to it.
+
+
+## `handleFileTransfer.py`
+
+Script that transfers output csv and root files from one trigger counting job to the correct output directories. This allows the output of a job to be well organized. The magic here happens with the `mergeNames` dictionary, imported from the `aux.py` file. The dictionary explains to which subdirectory each output file should go.
+
+This script not meant to be used in a standalone way, better to let the jobs handle it. If you want to add a new kind of output file, you can always change the `mergeNames` dictionary in the `aux.py` file.
