@@ -45,6 +45,17 @@ Shows an (obsolete) example of the `hltGetConfiguration` command.
 
 In this directory you'll find the scripts necessary to get HLT rates from ROOT files containing information about which trigger paths fired in which events. This is "Step 2" of the [rates estimation workflow](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/Overview-of-the-workflow), and you can run on ROOT files you created yourself in "Step 1", on files produced by somebody else, or even on data ROOT files produced centrally if you want to study an old HLT menu that has already been deployed online.
 
+
+## `config_*.py` files
+
+These are just wrapper scripts which call other scripts in the same directory. They are designed so that you can easily customize the way you want to run trigger counting jobs, or the way you want to merge the outputs of these jobs. It's always recommended to use these "config" files rather than trying to use the scripts they call individually.
+
+
+## `aux.py`
+
+A file which stores a bunch of disparate auxiliary functions used by many of the scripts described below. When you're looking at a script and don't recognize a function, check if it's imported from `aux.py`. If it is, you'll find more documentation by looking up the function name in `aux.py`.
+
+
 ## `triggerCountsFromTriggerResults.py`
 
 This is the most important script in the directory, it counts the number of times each trigger path is fired, and if you use the "somemaps" or "allmaps" options, it also counts dataset/group/stream rates, as well as trigger-dataset and dataset overlap rates. It creates as outputs multiple csv tables and one root file (for the overlap plots). It runs over one ROOT file at a time:
@@ -130,3 +141,44 @@ The code first copies `../MCDatasets/map_MCdatasets_xs.py` to have a local updat
 Script that transfers output csv and root files from one trigger counting job to the correct output directories. This allows the output of a job to be well organized. The magic here happens with the `mergeNames` dictionary, imported from the `aux.py` file. The dictionary explains to which subdirectory each output file should go.
 
 This script not meant to be used in a standalone way, better to let the jobs handle it. If you want to add a new kind of output file, you can always change the `mergeNames` dictionary in the `aux.py` file.
+
+
+## `mergeOutputs.py`
+
+Script that, for data, merges and scales the output csv and root files from all trigger counting jobs. Since each job produces many files with different names (a "global" file, a file for individual HLT physics paths, a file for physics datasets, etc.), the merge results in several output files, one for each category.
+
+For MC, the script also works, but you need to specificy the dataset for which you wish to accomplish the merger. So you would need to run the script for each of the datasets. A better way of doing that is to instead use the script `prepareMergeOutputsMC.py` which automatically handles all datasets, and calls `mergeOutputs.py` once for each dataset.
+
+To run the script: `python mergeOutputs.py -w <dataMC> -l <lumiin> -t <lumitarget> -p <hltps> -d <dir> -m <maps>\n -f`
+
+where:
+* `-w <dataMC>` (optional): write here "data" if running on data or the name of the MC dataset considered, if running on MC. Default = "data".
+
+* `-l <lumiin>` (optional): write the value corresponding to the average instant lumi in your data json. No need to specify if MC.
+
+* `-t <lumitarget>` (mandatory): write the value corresponding to the target instant lumi for which you wish to calculate your rates.
+
+* `-p <hltps>` (optional): prescale of the HLT_physics trigger if running on data. No need to specify for MC.
+
+* `-d <dir>` (optional): directory where the output of the trigger counting jobs are located. For MC this needs to include the name of the dataset. Default = "Results/Data/Raw", which only works for data and only if the outputs are in the expected location.
+
+* `-m <maps>` (optional): must be either "nomaps" (default), "somemaps" or "allmaps". Determines if the maps stored in `Menu_HLT.py` are used, see the documentation for [triggercountsfromtriggerresultspy](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy).
+
+* `-f` (optional): if used, this option merges the root files which are used to produce trigger-dataset and dataset-dataset correlation figures. By default root files are NOT merged.
+
+The script first creates a list of files to be merged in each category ("global", "physics path", "dataset", "root", etc.). The "global" and "root" categories are handled in standalone lists, while the other categories are put in a dictionary called `masterDic`.
+
+The global files are merged first, in order to allow the scale factor from counts to rates to be calculated.
+
+A list of keys for the `masterDic` is created while making sure the streams comes before the datasets, because we want to sort datasets by stream and for that we need to sort the streams first. Then for each of the `masterDic` categories, dictionaries for the counts are created, so that the total count for each HLT path, each dataset, and each stream can be separately computed. There's also a "groups" and a "type" dictionary meant to be used only for individual HLT path files.
+
+Once the total counts have been computed, the counts dictionary keys (either path names, or dataset names, or etc. according to the output category) are sorted so that the counts appear in order from highest to lowest (for datasets, we sort them by stream first before sorting from highest to lowest within each stream). Then we write the merged output files, with the counts scaled to become rates. For some files, we keep a copy of the raw counts so that we can estimate statistical uncertainty.
+
+"Root" files are merged last, and only if you specifically said so in the options. The datasets in the dataset-dataset and trigger-dataset overlap histograms are sorted like before (sorted by streams, then decreasing rate within each stream). The triggers are sorted by decreasing rate. The old, unsorted histograms are deleted and replaced by the new, sorted histograms.
+
+
+## `prepareMergeOutputsMC.py`
+
+A simple script that just calls `mergeOutputs.py` once for each MC dataset name. Only useful for MC, as indicated by the name.
+
+To run the script: `python prepareMergeOutputsMC.py -t <lumitarget> -d <dir> -m <maps> -f`. The options are exactly the same as for `mergeOutputs.py`, except for the directory `-d <dir>`. Here, you should enter **the directory where all the MC dataset names show up as subdirectories**. The code will do `ls <dir>`, look at the output (which should be a list of MC dataset names) and for each entry of the output run `mergeOutputs.py` with the correct options assigned.
