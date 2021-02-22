@@ -102,13 +102,13 @@ A master file for submitting the condor jobs is created (its structure is simila
 
 * `-i <infilesDir>` (optional): directory where the input root files are located. By default, the code will take whatever is already in the existing `filesInputData.py` file. If you specify a new directory, a new file is created, but the old one is copied so you have an opportunity to recover it.
 
-* `-f <filetype>` (optional): only a few strings are accepted: "custom" (default option) or "RAW" or "L1Accept". See the documentation for [triggercountsfromtriggerresultspy](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy).
+* `-f <filetype>` (optional): only a few strings are accepted: "custom" (default option) or "RAW" or "L1Accept". See the documentation for [the trigger counts script](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy).
 
 * `-n <nPerJob>` (optional): number of files processed per condor job (default=5).
 
 * `-q <flavour>` (optional): job flavour, determines how long a condor job will run. Default is `workday`. Again, always check the [condor documentation](https://batchdocs.web.cern.ch/local/submit.html) when you have doubts.
 
-* `-m <maps>` (optional): must be either "nomaps" (default), "somemaps" or "allmaps". Determines if the maps stored in `Menu_HLT.py` are used, see the documentation for [triggercountsfromtriggerresultspy](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy). 
+* `-m <maps>` (optional): must be either "nomaps" (default), "somemaps" or "allmaps". Determines if the maps stored in `Menu_HLT.py` are used, see the documentation for [the trigger counts script](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy). 
 
 
 ## `condorScriptForRatesMC.py`
@@ -147,7 +147,7 @@ This script not meant to be used in a standalone way, better to let the jobs han
 
 Script that, for data, merges and scales the output csv and root files from all trigger counting jobs. Since each job produces many files with different names (a "global" file, a file for individual HLT physics paths, a file for physics datasets, etc.), the merge results in several output files, one for each category.
 
-For MC, the script also works, but you need to specificy the dataset for which you wish to accomplish the merger. So you would need to run the script for each of the datasets. A better way of doing that is to instead use the script `prepareMergeOutputsMC.py` which automatically handles all datasets, and calls `mergeOutputs.py` once for each dataset.
+For MC, the script also works, but you need to specificy the dataset for which you wish to accomplish the merger. So you would need to run the script for each of the datasets. A better way of doing that is to instead use the script `prepareMergeOutputsMC.py` (see [here](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#preparemergeoutputsmcpy)) which automatically handles all datasets, and calls `mergeOutputs.py` once for each dataset.
 
 To run the script: `python mergeOutputs.py -w <dataMC> -l <lumiin> -t <lumitarget> -p <hltps> -d <dir> -m <maps>\n -f`
 
@@ -162,7 +162,7 @@ where:
 
 * `-d <dir>` (optional): directory where the output of the trigger counting jobs are located. For MC this needs to include the name of the dataset. Default = "Results/Data/Raw", which only works for data and only if the outputs are in the expected location.
 
-* `-m <maps>` (optional): must be either "nomaps" (default), "somemaps" or "allmaps". Determines if the maps stored in `Menu_HLT.py` are used, see the documentation for [triggercountsfromtriggerresultspy](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy).
+* `-m <maps>` (optional): must be either "nomaps" (default), "somemaps" or "allmaps". Determines if the maps stored in `Menu_HLT.py` are used, see the documentation for [the trigger counts script](https://github.com/cms-steam/SteamRatesEdmWorkflow/wiki/List-of-files#triggercountsfromtriggerresultspy).
 
 * `-f` (optional): if used, this option merges the root files which are used to produce trigger-dataset and dataset-dataset correlation figures. By default root files are NOT merged.
 
