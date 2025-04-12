@@ -77,7 +77,8 @@ Then close and run the script:
 
 This produces an output python file called `SteamDB.py`. Open it to check that everything makes sense (e.g. check that datasets appear in the dataset map, and names of POGs and PAGs in the group map). Then add to the beginning of the file the dataset->stream map. For now there's no automated tool to create this map, but you can copy the following lines (update if necessary):
 
-`datasetStreamMap = {`
+```python
+datasetStreamMap = {
     'AlCaLowPtJet': 'ALCALowPtJet',
     'AlCaLumiPixelsCountsExpress': 'ALCALumiPixelsCountsExpress',
     'AlCaLumiPixelsCountsPrompt': 'ALCALumiPixelsCountsPrompt',
@@ -94,6 +95,8 @@ This produces an output python file called `SteamDB.py`. Open it to check that e
     'DisplacedJet': 'PhysicsDispJetBTagMuEGTau',
     'EGamma0': 'PhysicsEGamma0',
     'EGamma1': 'PhysicsEGamma1',
+    'EGamma2': 'PhysicsEGamma2',
+    'EGamma3': 'PhysicsEGamma2',
     'EcalLaser': 'EcalCalibration',
     'EphemeralHLTPhysics0': 'PhysicsHLTPhysics0',
     'EphemeralHLTPhysics1': 'PhysicsHLTPhysics0',
@@ -159,6 +162,7 @@ This produces an output python file called `SteamDB.py`. Open it to check that e
     'TestEnablesEcalHcal': 'Calibration',
     'TestEnablesEcalHcalDQM': 'DQMCalibration',
     'ZeroBias': 'PhysicsCommissioning'
-`}`
+}
+```
 
 Now you just need to rename `SteamDB.py` into `Menu_HLT.py` and copy it into the `Rates` directory. You can make a copy of the old `Menu_HLT.py` file to be prudent.
