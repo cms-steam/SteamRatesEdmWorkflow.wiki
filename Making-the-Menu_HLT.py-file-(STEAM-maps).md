@@ -51,9 +51,9 @@ The "type" of the HLT path can be "signal", "control", "backup" or "safety" acco
 
 # Generate the Menu_HLT.py file
 
-Once you're satisfied with the HLT menu table in your spreadsheet, export it as a **tsv** (NOT csv) file. Then run the `makeMaps.py` script. If it's been a while since you last ran the script, first open it and check that the column information is correct:
+Once you're satisfied with the HLT menu table in your spreadsheet, export it as a **tsv** (NOT csv) file. Then run the `makeMaps.py` script. If it's been a while since you last ran the script, first open it and check that the column information is correct: 
 
-`nCol       = 21` is the total number of columns in your tsv file.
+`nCol       = 21` is the total number of columns in your tsv file. .
 
 `iPath      = 2` is the column number for the HLT path information (start counting at 0, from the left).
 
@@ -73,96 +73,19 @@ are all outdated column names. Set a number < 0 to disable them.
 
 Then close and run the script:
 
-`python makeMaps.py table_name.tsv > makeMaps.log`
+`python3 makeMaps.py table_name.tsv > makeMaps.log`
 
-This produces an output python file called `SteamDB.py`. Open it to check that everything makes sense (e.g. check that datasets appear in the dataset map, and names of POGs and PAGs in the group map). Then add to the beginning of the file the dataset->stream map. For now there's no automated tool to create this map, but you can copy the following lines (update if necessary):
+This produces the  `Menu_HT.py` file. Open it to check that everything makes sense (e.g. check that datasets appear in the dataset map, and names of POGs and PAGs in the group map). 
 
-```python
-datasetStreamMap = {
-    'AlCaLowPtJet': 'ALCALowPtJet',
-    'AlCaLumiPixelsCountsExpress': 'ALCALumiPixelsCountsExpress',
-    'AlCaLumiPixelsCountsPrompt': 'ALCALumiPixelsCountsPrompt',
-    'AlCaP0': 'ALCAP0',
-    'AlCaPPSExpress': 'ALCAPPSExpress',
-    'AlCaPPSPrompt': 'ALCAPPSPrompt',
-    'AlCaPhiSym': 'ALCAPHISYM',
-    'BTagMu': 'PhysicsDispJetBTagMuEGTau',
-    'Commissioning': 'PhysicsCommissioning',
-    'Cosmics': 'PhysicsCommissioning',
-    'DQMGPUvsCPU': 'DQMGPUvsCPU',
-    'DQMOnlineBeamspot': 'DQMOnlineBeamspot',
-    'DQMPPSRandom': 'DQMPPSRandom',
-    'DisplacedJet': 'PhysicsDispJetBTagMuEGTau',
-    'EGamma0': 'PhysicsEGamma0',
-    'EGamma1': 'PhysicsEGamma1',
-    'EGamma2': 'PhysicsEGamma2',
-    'EGamma3': 'PhysicsEGamma2',
-    'EcalLaser': 'EcalCalibration',
-    'EphemeralHLTPhysics0': 'PhysicsHLTPhysics0',
-    'EphemeralHLTPhysics1': 'PhysicsHLTPhysics0',
-    'EphemeralHLTPhysics2': 'PhysicsHLTPhysics1',
-    'EphemeralHLTPhysics3': 'PhysicsHLTPhysics1',
-    'EphemeralHLTPhysics4': 'PhysicsHLTPhysics2',
-    'EphemeralHLTPhysics5': 'PhysicsHLTPhysics2',
-    'EphemeralHLTPhysics6': 'PhysicsHLTPhysics3',
-    'EphemeralHLTPhysics7': 'PhysicsHLTPhysics3',
-    'EphemeralZeroBias0': 'PhysicsZeroBias0',
-    'EphemeralZeroBias1': 'PhysicsZeroBias0',
-    'EphemeralZeroBias2': 'PhysicsZeroBias1',
-    'EphemeralZeroBias3': 'PhysicsZeroBias1',
-    'EphemeralZeroBias4': 'PhysicsZeroBias2',
-    'EphemeralZeroBias5': 'PhysicsZeroBias2',
-    'EphemeralZeroBias6': 'PhysicsZeroBias3',
-    'EphemeralZeroBias7': 'PhysicsZeroBias3',
-    'EventDisplay': 'DQMEventDisplay',
-    'ExpressAlignment': 'ExpressAlignment',
-    'ExpressPhysics': 'Express',
-    'HLTMonitor': 'HLTMonitor',
-    'HLTPhysics': 'PhysicsCommissioning',
-    'HcalNZS': 'PhysicsCommissioning',
-    'JetMET0': 'PhysicsJetMET0',
-    'JetMET1': 'PhysicsJetMET1',
-    'L1Accept': 'NanoDST',
-    'MonteCarlo': 'PhysicsCommissioning',
-    'Muon0': 'PhysicsMuon0',
-    'Muon1': 'PhysicsMuon1',
-    'MuonEG': 'PhysicsDispJetBTagMuEGTau',
-    'NoBPTX': 'PhysicsCommissioning',
-    'OnlineMonitor': 'DQM',
-    'ParkingDoubleMuonLowMass0': 'ParkingDoubleMuonLowMass0',
-    'ParkingDoubleMuonLowMass1': 'ParkingDoubleMuonLowMass0',
-    'ParkingDoubleMuonLowMass2': 'ParkingDoubleMuonLowMass1',
-    'ParkingDoubleMuonLowMass3': 'ParkingDoubleMuonLowMass1',
-    'ParkingDoubleMuonLowMass4': 'ParkingDoubleMuonLowMass2',
-    'ParkingDoubleMuonLowMass5': 'ParkingDoubleMuonLowMass2',
-    'ParkingDoubleMuonLowMass6': 'ParkingDoubleMuonLowMass3',
-    'ParkingDoubleMuonLowMass7': 'ParkingDoubleMuonLowMass3',
-    'ParkingHH': 'ParkingHH',
-    'ParkingLLP': 'ParkingLLP',
-    'ParkingSingleMuon0': 'ParkingSingleMuon0',
-    'ParkingSingleMuon1': 'ParkingSingleMuon0',
-    'ParkingSingleMuon2': 'ParkingSingleMuon1',
-    'ParkingSingleMuon3': 'ParkingSingleMuon1',
-    'ParkingSingleMuon4': 'ParkingSingleMuon2',
-    'ParkingSingleMuon5': 'ParkingSingleMuon2',
-    'ParkingSingleMuon6': 'ParkingSingleMuon3',
-    'ParkingSingleMuon7': 'ParkingSingleMuon3',
-    'ParkingVBF0': 'ParkingVBF0',
-    'ParkingVBF1': 'ParkingVBF0',
-    'ParkingVBF2': 'ParkingVBF1',
-    'ParkingVBF3': 'ParkingVBF1',
-    'ParkingVBF4': 'ParkingVBF2',
-    'ParkingVBF5': 'ParkingVBF2',
-    'ParkingVBF6': 'ParkingVBF3',
-    'ParkingVBF7': 'ParkingVBF3',
-    'RPCMonitor': 'RPCMON',
-    'ScoutingPFMonitor': 'PhysicsScoutingPFMonitor',
-    'ScoutingPFRun3': 'ScoutingPF',
-    'Tau': 'PhysicsDispJetBTagMuEGTau',
-    'TestEnablesEcalHcal': 'Calibration',
-    'TestEnablesEcalHcalDQM': 'DQMCalibration',
-    'ZeroBias': 'PhysicsCommissioning'
-}
-```
 
-Now you just need to rename `SteamDB.py` into `Menu_HLT.py` and copy it into the `Rates` directory. You can make a copy of the old `Menu_HLT.py` file to be prudent.
+Now you just need to copy it into the `Rates` directory. You can make a copy of the old `Menu_HLT.py` file to be prudent.
+
+
+# Automated Script to do all these steps.
+
+There is also an automated script [make_MenuHLT.py](https://github.com/sanuvarghese/SteamRatesEdmWorkflow/blob/master/STEAM_maps/make_MenuHLT.py)to do all these tasks in one go by running
+
+` ./make_MenuHLT.py hlt_menu_version`
+
+eg `./make_MenuHLT.py /dev/CMSSW_15_0_0/GRun/V48`
+
