@@ -83,9 +83,10 @@ Now you just need to copy it into the `Rates` directory. You can make a copy of 
 
 # Automated Script to do all these steps.
 
-There is also an automated script [make_MenuHLT.py](https://github.com/sanuvarghese/SteamRatesEdmWorkflow/blob/master/STEAM_maps/make_MenuHLT.py)to do all these tasks in one go by running
+There is also an automated script [make_MenuHLT.py](https://github.com/sanuvarghese/SteamRatesEdmWorkflow/blob/master/STEAM_maps/make_MenuHLT.py) to do all these tasks in one go by running
 
 ` ./make_MenuHLT.py hlt_menu_version`
 
 eg `./make_MenuHLT.py /dev/CMSSW_15_0_0/GRun/V48`
 
+check the output Menu_HLT.py file and if okay copy it into the `Rates` directory.
