@@ -89,4 +89,4 @@ There is also an automated script [make_MenuHLT.py](https://github.com/sanuvargh
 
 eg `./make_MenuHLT.py /dev/CMSSW_15_0_0/GRun/V48`
 
-check the output Menu_HLT.py file and if okay copy it into the `Rates` directory.
+check the output Menu_HLT.py file and if okay, copy it into the `Rates` directory.
